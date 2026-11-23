@@ -23,3 +23,12 @@ desktop.ini
 
 # Local notes and documentation extracts
 docs/
+
+# Client build output
+dist/
+
+# Thesis documents and local notes (kept outside the repository)
+/*.pdf
+/*.docx
+/*.md
+!/README.md

@@ -16,12 +16,12 @@ beforeEach(async () => {
 afterEach(() => new Promise((resolve) => server.close(resolve)));
 
 async function call(method, path, body, headers = {}) {
-  const res = await fetch(base + path, {
+  const response = await fetch(base + path, {
     method,
     headers: { 'Content-Type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  return { status: res.status, body: await res.json() };
+  return { status: response.status, body: await response.json() };
 }
 
 const createCart = () => call('POST', '/cart', { items: [{ productId: 'product_001', quantity: 2 }] });
@@ -108,22 +108,24 @@ test('POST /payment records a demo completion and closes the cart', async () => 
   assert.equal(update.body.error.code, 'CART_ALREADY_COMPLETED');
 });
 
-test('POST /payment replay with same key returns existing record with 200', async () => {
+test('POST /payment replay returns the existing record', async () => {
   const { body: cart } = await createCart();
-  const first = await pay(cart.cartId, 'same-key');
-  const second = await pay(cart.cartId, 'same-key');
-  assert.equal(second.status, 200);
-  assert.deepEqual(second.body, first.body);
+
+  const firstResponse = await pay(cart.cartId, 'same-key');
+  const secondResponse = await pay(cart.cartId, 'same-key');
+
+  assert.equal(secondResponse.status, 200);
+  assert.deepEqual(secondResponse.body, firstResponse.body);
 
   const { body } = await call('GET', '/payments');
   assert.equal(body.payments.length, 1);
 });
 
 test('POST /payment same key with different request returns 409', async () => {
-  const { body: a } = await createCart();
-  const { body: b } = await createCart();
-  await pay(a.cartId, 'k');
-  const { status, body } = await pay(b.cartId, 'k');
+  const { body: firstCart } = await createCart();
+  const { body: secondCart } = await createCart();
+  await pay(firstCart.cartId, 'k');
+  const { status, body } = await pay(secondCart.cartId, 'k');
   assert.equal(status, 409);
   assert.equal(body.error.code, 'IDEMPOTENCY_KEY_REUSED');
 });
@@ -155,10 +157,10 @@ test('GET /orders and /payments return empty lists initially', async () => {
 });
 
 test('GET /orders returns newest first with items', async () => {
-  const { body: c1 } = await createCart();
-  const { body: c2 } = await call('POST', '/cart', { items: [{ productId: 'product_002', quantity: 1 }] });
-  await pay(c1.cartId, 'a');
-  await pay(c2.cartId, 'b');
+  const { body: firstCart } = await createCart();
+  const { body: secondCart } = await call('POST', '/cart', { items: [{ productId: 'product_002', quantity: 1 }] });
+  await pay(firstCart.cartId, 'a');
+  await pay(secondCart.cartId, 'b');
   const { body } = await call('GET', '/orders');
   assert.equal(body.orders.length, 2);
   assert.equal(body.orders[0].totalAmount, 7990);
@@ -167,19 +169,19 @@ test('GET /orders returns newest first with items', async () => {
 });
 
 test('invalid JSON returns 400', async () => {
-  const res = await fetch(base + '/cart', {
+  const response = await fetch(base + '/cart', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: '{bad',
   });
-  assert.equal(res.status, 400);
+  assert.equal(response.status, 400);
 });
 
 test('SDK script is served from the pinned npm package', async () => {
-  const res = await fetch(base + '/vendor/click-to-pay-sdk.js');
-  assert.equal(res.status, 200);
-  assert.match(res.headers.get('content-type'), /javascript/);
-  assert.match(await res.text(), /customElements\.define\("click-to-pay"/);
+  const response = await fetch(base + '/vendor/click-to-pay-sdk.js');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /javascript/);
+  assert.match(await response.text(), /customElements\.define\("click-to-pay"/);
 
   const { body } = await call('GET', '/config');
   assert.equal(body.clickToPay.sdkVersion, require('@netceterapx/click-to-pay-sdk/package.json').version);

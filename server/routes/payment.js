@@ -3,14 +3,14 @@
 const express = require('express');
 const { recordCompletion } = require('../domain/checkout');
 
-module.exports = (repo) => {
+module.exports = (repository) => {
   const router = express.Router();
-  router.post('/payment', (req, res) => {
-    const { payment, created } = recordCompletion(repo, {
-      idempotencyKey: req.get('Idempotency-Key'),
-      body: req.body,
+  router.post('/payment', (request, response) => {
+    const { payment, created } = recordCompletion(repository, {
+      idempotencyKey: request.get('Idempotency-Key'),
+      body: request.body,
     });
-    res.status(created ? 201 : 200).json(payment);
+    response.status(created ? 201 : 200).json(payment);
   });
   return router;
 };

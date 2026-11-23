@@ -10,8 +10,8 @@ const sdk = require('../sdk');
  */
 module.exports = (env) => {
   const router = express.Router();
-  router.get('/config', (req, res) => {
-    res.json({
+  router.get('/config', (request, response) => {
+    response.json({
       clickToPay: {
         environment: env.CTP_ENVIRONMENT === 'production' ? 'production' : 'sandbox',
         sdkUrl: env.CTP_SDK_URL || '/vendor/click-to-pay-sdk.js',

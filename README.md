@@ -1,7 +1,7 @@
-# click-to-pay-demo
+# Electro Shop — Click to Pay demo
 
 Demo application for the bachelor thesis „Анализа и имплементација Click to Pay концепта у системима електронског пословања“ (*Analysis and Implementation of the Click to Pay Concept in E-Business Systems*).
-The frontend is plain HTML/CSS/JavaScript and the backend is Node.js + Express. The Click to Pay integration uses G+D Netcetera SRCi.
+The client is a React application (built with Vite) and the backend is a Node.js + Express REST API. The Click to Pay integration uses G+D Netcetera SRCi.
 
 > The demo processes no payments. `POST /payment` only records a successfully completed Click to Pay checkout (`processingMode: DEMO`, `paymentProcessed: false`).
 
@@ -10,40 +10,50 @@ The frontend is plain HTML/CSS/JavaScript and the backend is Node.js + Express. 
 ```bash
 npm install
 cp .env.example .env   # fill in the Netcetera sandbox values once available
-npm start              # http://localhost:3000
+npm run dev            # Express API + React client with Vite: http://localhost:3000
 npm test               # API tests (node:test)
+
+npm run build          # production build of the React client into dist/
+npm start              # serves the API and the built client
 ```
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
-| `server/app.js` | Express app: static frontend, API routes, error handling |
+| `server/index.js` | Starts the server; Vite middleware in development, built client from `dist/` in production |
+| `server/app.js` | Express app: API routes and error handling |
 | `server/domain/` | Cart pricing and checkout recording (idempotent) |
 | `server/repository/` | Storage layer; in-memory for now, JSON file or database later |
-| `server/data/products.json` | Static catalog (EUR, prices in cents) |
+| `server/data/products.json` | Static catalog of 12 products (EUR, prices in cents) |
 | `server/sdk.js` | Location and version of the installed Click to Pay SDK |
-| `public/js/ctp/ctp-adapter.js` | **The only place** that knows about the Netcetera SDK |
-| `public/js/manual-entry.js` | Manual card entry form passed to the SDK `checkout()` method |
-| `public/index.html`, `public/orders.html` | Shop and records overview |
+| `client/src/ctp/ctp-adapter.js` | **The only place** that knows about the Netcetera SDK (framework independent) |
+| `client/src/pages/ShopPage.jsx` | Shop: catalog and cart |
+| `client/src/pages/CheckoutPage.jsx` | Checkout: order summary, payment method, Click to Pay component, result |
+| `client/src/components/ManualEntryForm.jsx` | Manual card entry form (per the Netcetera UX guide) passed to the SDK `checkout()` method |
+| `client/src/components/` | Header, product card, cart panel, order summary, checkout result |
+| `client/src/services/` | API calls, local storage and cart synchronization |
+| `vite.config.mjs` | Vite configuration for the React client |
 
 ## API
 
-`GET /products`, `POST /cart`, `POST /payment` (`Idempotency-Key` header), `GET /orders`, `GET /payments`, `GET /config` (public part of the Click to Pay configuration).
+`GET /products`, `POST /cart`, `POST /payment` (`Idempotency-Key` header), `GET /config` (public part of the Click to Pay configuration).
+The server also exposes `GET /orders` and `GET /payments` for the recorded checkouts; the UI does not use them.
 The SDK script is served at `/vendor/click-to-pay-sdk.js`.
 
 ## Integration status
 
+- [x] React client (Vite) with shop and checkout pages
 - [x] Catalog, cart, server-side pricing, cart locked during the SDK flow
 - [x] Checkout recording with idempotency and retry after failure
-- [x] Output display (page memory only) and records overview
+- [x] Output display (page memory only)
 - [x] Adapter for the `<click-to-pay>` component (SDK 5.0.0): configuration, events, saved card, manual entry via `checkout()`, display of `checkoutResponseSignature`
 - [x] SDK `@netceterapx/click-to-pay-sdk@5.0.0` (public npm, MIT), pinned in `package.json`
-- [ ] Mastercard sandbox configuration (`CTP_SRC_INITIATOR_ID`, `CTP_SRCI_DPA_ID`) and test data
-- [ ] Browser check with the real SDK: origin/HTTPS on `localhost`, CSP, exact shape of the `paymentError` detail
+- [x] Mastercard sandbox configuration (`CTP_SRC_INITIATOR_ID`, `CTP_SRCI_DPA_ID`)
+- [x] End-to-end payment with the real SDK in the Mastercard sandbox on `http://localhost:3000`
 - [ ] Choice of persistent storage
 
-Until the SDK is configured, the "Pay with Click to Pay" button shows the `SDK_NOT_CONFIGURED` error. Success is never simulated.
+Without the sandbox values in `.env`, the Pay button shows the `SDK_NOT_CONFIGURED` error. Success is never simulated.
 
 ## Sources (accessed 2 Nov 2026)
 

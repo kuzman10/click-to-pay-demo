@@ -3,13 +3,13 @@
 const express = require('express');
 const { toPublic } = require('../domain/checkout');
 
-module.exports = (repo) => {
+module.exports = (repository) => {
   const router = express.Router();
-  router.get('/orders', (req, res) => {
-    res.json({ orders: repo.listOrders() });
+  router.get('/orders', (request, response) => {
+    response.json({ orders: repository.listOrders() });
   });
-  router.get('/payments', (req, res) => {
-    res.json({ payments: repo.listPayments().map(toPublic) });
+  router.get('/payments', (request, response) => {
+    response.json({ payments: repository.listPayments().map(toPublic) });
   });
   return router;
 };

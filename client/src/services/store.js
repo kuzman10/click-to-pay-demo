@@ -1,5 +1,5 @@
 // localStorage keeps only the product selection, the cartId and a pending completion record.
-// Card data and the Click to Pay output are NEVER written here.
+// Card data and the Click to Pay output are never written here.
 
 const KEYS = {
   selection: 'ctp-demo:selection',
@@ -9,8 +9,8 @@ const KEYS = {
 
 const read = (key, fallback) => {
   try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : JSON.parse(raw);
+    const storedValue = localStorage.getItem(key);
+    return storedValue === null ? fallback : JSON.parse(storedValue);
   } catch {
     return fallback;
   }

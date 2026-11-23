@@ -30,5 +30,69 @@
     "imageUrl": "/images/hub.svg",
     "unitPrice": 3490,
     "currency": "EUR"
+  },
+  {
+    "id": "product_005",
+    "name": "Smartwatch",
+    "description": "Fitness tracking, notifications and a 7-day battery.",
+    "imageUrl": "/images/smartwatch.svg",
+    "unitPrice": 12990,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_006",
+    "name": "Bluetooth speaker",
+    "description": "Portable waterproof speaker with deep bass.",
+    "imageUrl": "/images/speaker.svg",
+    "unitPrice": 5990,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_007",
+    "name": "Power bank 20,000 mAh",
+    "description": "Fast charging for phones and laptops.",
+    "imageUrl": "/images/powerbank.svg",
+    "unitPrice": 2990,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_008",
+    "name": "Full HD webcam",
+    "description": "1080p webcam with a built-in microphone.",
+    "imageUrl": "/images/webcam.svg",
+    "unitPrice": 4490,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_009",
+    "name": "Portable SSD 1 TB",
+    "description": "Compact USB-C drive for fast backups.",
+    "imageUrl": "/images/ssd.svg",
+    "unitPrice": 8990,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_010",
+    "name": "Game controller",
+    "description": "Wireless controller for PC and console.",
+    "imageUrl": "/images/controller.svg",
+    "unitPrice": 5490,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_011",
+    "name": "27\" monitor",
+    "description": "QHD IPS monitor with slim bezels.",
+    "imageUrl": "/images/monitor.svg",
+    "unitPrice": 21990,
+    "currency": "EUR"
+  },
+  {
+    "id": "product_012",
+    "name": "Wireless charger",
+    "description": "Qi charging pad for phones and earbuds.",
+    "imageUrl": "/images/charger.svg",
+    "unitPrice": 1990,
+    "currency": "EUR"
   }
 ]

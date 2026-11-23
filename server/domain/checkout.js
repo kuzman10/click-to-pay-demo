@@ -19,7 +19,7 @@ function toPublic(payment) {
  * Records a successfully completed Click to Pay checkout. No payment is processed.
  * The same key with the same request returns the existing record before the completed-cart check.
  */
-function recordCompletion(repo, { idempotencyKey, body, now = new Date() }) {
+function recordCompletion(repository, { idempotencyKey, body, now = new Date() }) {
   if (typeof idempotencyKey !== 'string' || idempotencyKey.trim() === '') {
     throw badRequest('IDEMPOTENCY_KEY_REQUIRED', 'The Idempotency-Key header is required.');
   }
@@ -32,27 +32,39 @@ function recordCompletion(repo, { idempotencyKey, body, now = new Date() }) {
   }
 
   const requestHash = hashRequest({ cartId, paymentMethod });
-  const existing = repo.findPaymentByIdempotencyKey(idempotencyKey);
-  if (existing) {
-    if (existing.requestHash !== requestHash) {
-      throw conflict('IDEMPOTENCY_KEY_REUSED', 'The Idempotency-Key was already used for a different request.');
+
+  const existingPayment = repository.findPaymentByIdempotencyKey(idempotencyKey);
+  if (existingPayment) {
+    if (existingPayment.requestHash !== requestHash) {
+      throw conflict(
+        'IDEMPOTENCY_KEY_REUSED',
+        'The Idempotency-Key was already used for a different request.',
+      );
     }
-    return { payment: toPublic(existing), created: false };
+
+    return { payment: toPublic(existingPayment), created: false };
   }
 
-  const cart = repo.getCart(cartId);
-  if (!cart) throw notFound('CART_NOT_FOUND', `Cart ${cartId} does not exist.`);
-  if (cart.status === 'COMPLETED' || repo.findPaymentByCartId(cartId)) {
-    throw conflict('CART_ALREADY_COMPLETED', 'The demo checkout has already been recorded.');
+  const cart = repository.getCart(cartId);
+  if (!cart) {
+    throw notFound('CART_NOT_FOUND', `Cart ${cartId} does not exist.`);
   }
 
-  const payment = repo.recordCheckout({
+  if (cart.status === 'COMPLETED' || repository.findPaymentByCartId(cartId)) {
+    throw conflict(
+      'CART_ALREADY_COMPLETED',
+      'The checkout has already been recorded.',
+    );
+  }
+
+  const payment = repository.recordCheckout({
     cartId,
     idempotencyKey,
     requestHash,
     paymentMethod,
     createdAt: now.toISOString(),
   });
+
   return { payment: toPublic(payment), created: true };
 }
 

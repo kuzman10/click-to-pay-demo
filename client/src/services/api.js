@@ -9,9 +9,9 @@ export class ApiRequestError extends Error {
 }
 
 async function request(method, path, { body, headers } = {}) {
-  let res;
+  let response;
   try {
-    res = await fetch(path, {
+    response = await fetch(path, {
       method,
       headers: { 'Content-Type': 'application/json', ...headers },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -19,24 +19,22 @@ async function request(method, path, { body, headers } = {}) {
   } catch {
     throw new ApiRequestError(0, 'NETWORK_ERROR', 'The server is not reachable.');
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
     const error = data.error ?? {};
-    throw new ApiRequestError(res.status, error.code ?? 'UNKNOWN', error.message ?? res.statusText);
+    throw new ApiRequestError(response.status, error.code ?? 'UNKNOWN', error.message ?? response.statusText);
   }
   return data;
 }
 
 export const api = {
-  getProducts: () => request('GET', '/products').then((d) => d.products),
+  getProducts: () => request('GET', '/products').then((responseBody) => responseBody.products),
   saveCart: (items, cartId) => request('POST', '/cart', { body: cartId ? { cartId, items } : { items } }),
   recordPayment: (cartId, idempotencyKey) =>
     request('POST', '/payment', {
       body: { cartId, paymentMethod: 'CLICK_TO_PAY' },
       headers: { 'Idempotency-Key': idempotencyKey },
     }),
-  getOrders: () => request('GET', '/orders').then((d) => d.orders),
-  getPayments: () => request('GET', '/payments').then((d) => d.payments),
   getConfig: () => request('GET', '/config'),
 };
 
@@ -46,6 +44,6 @@ export function formatMoney(amount, currency) {
   return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(amount / 100);
 }
 
-export function formatDateTime(iso) {
-  return new Date(iso).toLocaleString(LOCALE);
+export function formatDateTime(isoTimestamp) {
+  return new Date(isoTimestamp).toLocaleString(LOCALE);
 }

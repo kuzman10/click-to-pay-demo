@@ -2,10 +2,10 @@
 
 const express = require('express');
 
-module.exports = (repo) => {
+module.exports = (repository) => {
   const router = express.Router();
-  router.get('/products', (req, res) => {
-    res.json({ products: repo.listProducts() });
+  router.get('/products', (request, response) => {
+    response.json({ products: repository.listProducts() });
   });
   return router;
 };

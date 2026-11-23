@@ -27,7 +27,7 @@ function validateItems(items) {
  * Creates or updates a cart. The submitted list replaces all previous items,
  * and prices are always taken from the catalog.
  */
-function upsertCart(repo, body) {
+function upsertCart(repository, body) {
   const { cartId, items } = body ?? {};
   if (cartId !== undefined && (typeof cartId !== 'string' || cartId === '')) {
     throw badRequest('INVALID_CART_ID', 'cartId must be a non-empty string.');
@@ -36,16 +36,16 @@ function upsertCart(repo, body) {
 
   let created = true;
   if (cartId !== undefined) {
-    const existing = repo.getCart(cartId);
-    if (!existing) throw notFound('CART_NOT_FOUND', `Cart ${cartId} does not exist.`);
-    if (existing.status === 'COMPLETED') {
-      throw conflict('CART_ALREADY_COMPLETED', 'The demo checkout has already been recorded.');
+    const existingCart = repository.getCart(cartId);
+    if (!existingCart) throw notFound('CART_NOT_FOUND', `Cart ${cartId} does not exist.`);
+    if (existingCart.status === 'COMPLETED') {
+      throw conflict('CART_ALREADY_COMPLETED', 'The checkout has already been recorded.');
     }
     created = false;
   }
 
   const lines = items.map(({ productId, quantity }) => {
-    const product = repo.findProduct(productId);
+    const product = repository.findProduct(productId);
     if (!product) throw badRequest('PRODUCT_NOT_FOUND', `Product ${productId} does not exist.`);
     return {
       productId,
@@ -56,8 +56,8 @@ function upsertCart(repo, body) {
     };
   });
 
-  const cart = repo.saveCart({
-    cartId: created ? repo.newCartId() : cartId,
+  const cart = repository.saveCart({
+    cartId: created ? repository.newCartId() : cartId,
     status: 'OPEN',
     items: lines,
     totalAmount: lines.reduce((sum, line) => sum + line.totalAmount, 0),

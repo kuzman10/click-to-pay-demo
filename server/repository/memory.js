@@ -2,7 +2,7 @@
 
 /**
  * In-memory implementation of the storage layer.
- * A persistent store (JSON file or database) will be chosen later and must keep the same interface.
+ * A persistent store can replace it as long as it keeps the same interface.
  * recordCheckout represents a single logical transaction.
  */
 function createMemoryRepository({ products }) {
@@ -20,7 +20,7 @@ function createMemoryRepository({ products }) {
     },
 
     findProduct(id) {
-      return clone(products.find((p) => p.id === id));
+      return clone(products.find((product) => product.id === id));
     },
 
     newCartId() {
