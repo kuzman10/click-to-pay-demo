@@ -64,7 +64,6 @@ export default function CheckoutPage() {
 
   const amountLabel = cart ? formatMoney(cart.totalAmount, cart.currency) : '';
 
-
   useEffect(() => {
     document.title = 'Checkout — Electro Shop';
 
@@ -94,7 +93,6 @@ export default function CheckoutPage() {
       ignore = true;
     };
   }, []);
-
 
   useEffect(() => {
     if (!clickToPayConfig) return undefined;
@@ -181,7 +179,6 @@ export default function CheckoutPage() {
     await recordCompletion(cartId);
   }
 
-
   /** Records the successful checkout; retries reuse the same key and never start a new SDK checkout. */
   async function recordCompletion(cartId) {
     const pendingRecord = store.getPendingRecord();
@@ -216,7 +213,6 @@ export default function CheckoutPage() {
     if (pendingRecord) recordCompletion(pendingRecord.cartId);
     else setPendingRecordShown(false);
   }
-
 
   const ready = loadState.status === 'ready' && cart;
 

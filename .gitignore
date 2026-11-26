@@ -32,3 +32,6 @@ dist/
 /*.docx
 /*.md
 !/README.md
+
+# Screenshots for the thesis
+/screenshoots/

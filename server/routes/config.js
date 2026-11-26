@@ -10,6 +10,7 @@ const sdk = require('../sdk');
  */
 module.exports = (env) => {
   const router = express.Router();
+
   router.get('/config', (request, response) => {
     response.json({
       clickToPay: {
@@ -24,5 +25,6 @@ module.exports = (env) => {
       },
     });
   });
+
   return router;
 };

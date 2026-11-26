@@ -52,7 +52,6 @@ a { color: var(--link); }
 .section-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1rem; }
 .section-head h1 { margin: 0; }
 
-
 .layout {
   display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem;
   padding: 1.5rem; max-width: 1200px; margin: 0 auto;
